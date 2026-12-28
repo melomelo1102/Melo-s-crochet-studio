@@ -36,6 +36,12 @@ footer{text-align:center;color:#b195a3;font-size:11px;padding:20px}
 <main>
 <section id="home" class="page active">
  <div class="stats"><div class="stat"><b id="projectCount">0</b><span>Projects</span></div><div class="stat"><b id="tutorialCount">0</b><span>Tutorials</span></div><div class="stat"><b id="roundCount">0</b><span>Rounds done</span></div></div>
+ <h2>＋ Save a tutorial ♡</h2>
+ <div class="card"><label>Tutorial name / 教學名稱</label><input id="tName" placeholder="例如：小熊公仔教學"><label>Video or post URL / 影片或帖子連結</label><input id="tUrl" type="url" placeholder="https://..."><label>Category / 分類</label><select id="tCategory"></select>
+ <label>Tutorial images / 教學圖片（可選，可多張）</label><input id="tImages" type="file" accept="image/*" multiple>
+ <div class="muted">可從 iPhone 相簿或檔案選擇圖片；圖片會縮細後保存在目前瀏覽器。</div>
+ <label>Notes / 備註（可選）</label><textarea id="tNotes" placeholder="例如：材料、尺寸、特別技巧..." style="min-height:70px"></textarea>
+ <button onclick="addTutorial()">Save tutorial</button></div>
  <h2>Continue creating ♡</h2><div id="homeProjects"></div>
  <div class="card" style="margin-top:13px"><h3>A little reminder 🌸</h3><div class="muted">每完成一圈就記錄低，唔使再靠記憶搵返做到邊。</div></div>
 </section>
@@ -43,7 +49,7 @@ footer{text-align:center;color:#b195a3;font-size:11px;padding:20px}
  <h2>My Projects ♡</h2><div id="projectList"></div>
  <div class="card"><h3>＋ Add a project</h3><label>Project name / 作品名稱</label><input id="pName" placeholder="例如：小兔子公仔">
  <label>Use a saved tutorial / 選擇教學（可選）</label><select id="pTutorial" onchange="applyTutorialToProject()"><option value="">不連結教學／自行建立</option></select><div id="selectedTutorialPreview" class="muted" style="margin:0 0 10px"></div>
- <label>Category / 分類</label><select id="pCategory"><option>Amigurumi 公仔</option><option>Flowers 花花</option><option>Bags 袋類</option><option>Clothing 衣物</option><option>Home Decor 家居</option><option>Accessories 配件</option></select>
+ <label>Category / 分類</label><select id="pCategory"></select>
  <div class="row"><div><label>Total rounds / 預計圈數</label><input id="pTotal" type="number" min="1" value="10"></div><div><label>Hook size / 鉤針尺寸</label><input id="pHook" placeholder="例如 2.5mm"></div></div><button onclick="addProject()">Save project</button></div>
 </section>
 <section id="counter" class="page">
@@ -52,14 +58,12 @@ footer{text-align:center;color:#b195a3;font-size:11px;padding:20px}
  <div class="row" style="margin-top:14px"><button class="secondary" onclick="changeRound(-1)">− Previous</button><button onclick="changeRound(1)">＋ Next round</button></div></div>
  <div class="card" style="margin-top:12px"><h3>Project notes / 作品備忘</h3><textarea id="projectNotes" placeholder="毛線顏色、換針尺寸、特別注意事項..." oninput="saveActiveNotes()"></textarea><button class="secondary" onclick="saveAll()">Save notes</button></div>
 </section>
-<section id="library" class="page">
- <h2>Tutorial Library ♡</h2><div class="card"><h3>＋ Save a tutorial</h3><label>Tutorial name / 教學名稱</label><input id="tName" placeholder="例如：小熊公仔教學"><label>Video or post URL / 影片或帖子連結</label><input id="tUrl" type="url" placeholder="https://..."><label>Category / 分類</label><select id="tCategory"><option>Amigurumi 公仔</option><option>Flowers 花花</option><option>Bags 袋類</option><option>Clothing 衣物</option><option>Home Decor 家居</option><option>Accessories 配件</option></select>
- <label>Tutorial images / 教學圖片（可選，可多張）</label><input id="tImages" type="file" accept="image/*" multiple>
- <div class="muted">可從 iPhone 相簿或檔案選擇圖片；圖片會縮細後保存在目前瀏覽器。</div>
- <label>Notes / 備註（可選）</label><textarea id="tNotes" placeholder="例如：材料、尺寸、特別技巧..." style="min-height:70px"></textarea>
- <button onclick="addTutorial()">Save tutorial</button></div>
- <h2>Saved tutorials</h2><div id="tutorialList"></div>
-</section>
+<section id="tutorials" class="page">
+ <h2>Tutorial Categories ♡</h2>
+ <div class="card"><h3>＋ Add a new category</h3><label>Category name / 新分類名稱</label><div class="row"><input id="newCategory" placeholder="例如：玩偶衣服、聖誕裝飾"><button onclick="addCategory()" style="flex:0 0 auto">Add</button></div><div class="muted">你可以按需要建立自己嘅分類。</div></div>
+ <div id="categoryTabs" class="row" style="flex-wrap:wrap;margin:12px 0"></div>
+ <div id="tutorialList"></div>
+ </section>
 <section id="dictionaryPage" class="page">
  <h2>Stitch Dictionary ♡</h2>
  <div class="notice">常見英文鉤織縮寫、中英文名稱同簡單說明。美式（US）同英式（UK）用語可能有分別，閱讀圖解時請留意原作者標示。</div>
@@ -75,9 +79,9 @@ footer{text-align:center;color:#b195a3;font-size:11px;padding:20px}
 <nav>
 <button class="active" data-page="home" onclick="go('home',this)"><span>⌂</span>Home</button>
 <button data-page="dictionaryPage" onclick="go('dictionaryPage',this)"><span>✧</span>Dictionary</button>
+<button data-page="tutorials" onclick="go('tutorials',this)"><span>▤</span>Tutorials</button>
 <button data-page="projects" onclick="go('projects',this)"><span>♡</span>Projects</button>
 <button data-page="counter" onclick="go('counter',this)"><span>⊕</span>Counter</button>
-<button data-page="library" onclick="go('library',this)"><span>▤</span>Library</button>
 </nav>
 <footer>MADE WITH ♡ FOR CROCHET LOVERS</footer>
 <script>
@@ -94,21 +98,31 @@ const dict={
  tr:['Treble Crochet (US)','長長針（美式）','掛線兩次，逐次拉線穿過線圈。']
 };
 let data=JSON.parse(localStorage.getItem(KEY)||'null')||{projects:[{id:crypto.randomUUID(),name:'小熊公仔',category:'Amigurumi 公仔',round:8,total:15,hook:'2.5mm',notes:''},{id:crypto.randomUUID(),name:'雛菊杯墊',category:'Flowers 花花',round:4,total:8,hook:'3mm',notes:''}],tutorials:[],active:null};
+const DEFAULT_CATEGORIES=['Amigurumi 公仔','Flowers 花花','Bags 袋類','Clothing 衣物','Home Decor 家居','Accessories 配件'];
+data.categories=[...new Set([...(Array.isArray(data.categories)?data.categories:[]),...DEFAULT_CATEGORIES,...data.projects.map(p=>p.category).filter(Boolean),...data.tutorials.map(t=>t.category).filter(Boolean)])];
+let activeTutorialCategory='全部';
 data.tutorials.forEach(t=>{if(!t.id)t.id=crypto.randomUUID();if(!Array.isArray(t.images))t.images=[];});data.projects.forEach(p=>{if(!('tutorialId' in p))p.tutorialId=null;});
 let sb=null,user=null;
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
 function go(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();}
 function activeProject(){return data.projects.find(p=>p.id===document.getElementById('counterProject').value)||data.projects[0]}
 function render(){
+ const catOptions=data.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ ['pCategory','tCategory'].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=catOptions;if(data.categories.includes(old))el.value=old;}});
  document.getElementById('projectCount').textContent=data.projects.length;document.getElementById('tutorialCount').textContent=data.tutorials.length;document.getElementById('roundCount').textContent=data.projects.reduce((a,p)=>a+(+p.round||0),0);
  document.getElementById('homeProjects').innerHTML=data.projects.slice(0,4).map(p=>`<div class="card" style="margin:9px 0"><div class="between"><b>${esc(p.name)}</b><span class="pill">${p.round}/${p.total} rounds</span></div><div class="progress"><i style="width:${Math.min(100,p.round/p.total*100)}%"></i></div><div class="muted">${esc(p.category)}</div><button class="secondary" style="margin-top:8px" onclick="openCounter('${p.id}')">Continue</button></div>`).join('')||'<div class="empty">No projects yet ♡</div>';
  document.getElementById('projectList').innerHTML=data.projects.map(p=>{const t=data.tutorials.find(x=>x.id===p.tutorialId);return `<div class="card" style="margin:9px 0">${t&&t.images?.length?`<img src="${t.images[0]}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:9px">`:''}<div class="between"><b>${esc(p.name)}</b><span class="pill">${esc(p.category)}</span></div><div class="muted">${p.round}/${p.total} rounds · ${esc(p.hook||'Hook size not set')}</div>${t?`<div class="muted" style="margin-top:5px">Linked tutorial: ${esc(t.name)}</div>`:''}<div class="progress"><i style="width:${Math.min(100,p.round/p.total*100)}%"></i></div><button class="secondary" onclick="openCounter('${p.id}')">Open project</button> <button class="ghost" onclick="removeProject('${p.id}')">Delete</button></div>`}).join('')||'<div class="empty">Add your first project ♡</div>';
  const tutorialSelect=document.getElementById('pTutorial');const selectedTutorial=tutorialSelect.value;tutorialSelect.innerHTML='<option value="">不連結教學／自行建立</option>'+data.tutorials.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');if(data.tutorials.some(t=>t.id===selectedTutorial))tutorialSelect.value=selectedTutorial;
  const sel=document.getElementById('counterProject');let old=sel.value;sel.innerHTML=data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(data.projects.some(p=>p.id===old))sel.value=old;else if(data.active)sel.value=data.active;
  renderCounter();
- document.getElementById('tutorialList').innerHTML=data.tutorials.map((t,i)=>`<div class="card" style="margin:9px 0">${t.images?.length?`<div style="display:grid;grid-template-columns:repeat(${Math.min(2,t.images.length)},1fr);gap:6px;margin-bottom:10px">${t.images.map(src=>`<img src="${src}" alt="${esc(t.name)}" style="width:100%;height:145px;object-fit:cover;border-radius:11px">`).join('')}</div>`:''}<b>${esc(t.name)}</b><div style="margin:5px 0"><span class="pill">${esc(t.category)}</span></div>${t.notes?`<div class="muted" style="margin:6px 0">${esc(t.notes)}</div>`:''}<a href="${safeUrl(t.url)}" target="_blank" rel="noopener">Open original tutorial ↗</a><div><button class="secondary" style="margin-top:8px" onclick="useTutorialForProject('${t.id}')">＋ Use for a project</button> <button class="ghost" style="margin-top:8px" onclick="removeTutorial(${i})">Remove</button></div></div>`).join('')||'<div class="empty">No tutorials saved yet ♡</div>';
+ const cats=['全部',...data.categories];
+ document.getElementById('categoryTabs').innerHTML=cats.map(c=>`<button class="${activeTutorialCategory===c?'':'secondary'}" style="margin:3px" onclick="selectTutorialCategory(${JSON.stringify(c).replace(/</g,'\\u003c')})">${esc(c)}${c==='全部'?'':` · ${data.tutorials.filter(t=>t.category===c).length}`}</button>`).join('');
+ const visible=data.tutorials.map((t,i)=>({t,i})).filter(x=>activeTutorialCategory==='全部'||x.t.category===activeTutorialCategory);
+ document.getElementById('tutorialList').innerHTML=visible.map(({t,i})=>`<div class="card" style="margin:9px 0">${t.images?.length?`<div style="display:grid;grid-template-columns:repeat(${Math.min(2,t.images.length)},1fr);gap:6px;margin-bottom:10px">${t.images.map(src=>`<img src="${src}" alt="${esc(t.name)}" style="width:100%;height:145px;object-fit:cover;border-radius:11px">`).join('')}</div>`:''}<b>${esc(t.name)}</b><div style="margin:5px 0"><span class="pill">${esc(t.category)}</span></div>${t.notes?`<div class="muted" style="margin:6px 0">${esc(t.notes)}</div>`:''}<a href="${safeUrl(t.url)}" target="_blank" rel="noopener">Open original tutorial ↗</a><div><button class="secondary" style="margin-top:8px" onclick="useTutorialForProject('${t.id}')">＋ Use for a project</button> <button class="ghost" style="margin-top:8px" onclick="removeTutorial(${i})">Remove</button></div></div>`).join('')||`<div class="empty">${activeTutorialCategory==='全部'?'No tutorials saved yet ♡':'呢個分類仲未有教學 ♡'}</div>`;
 
 }
+function selectTutorialCategory(category){activeTutorialCategory=category;render();}
+function addCategory(){const input=document.getElementById('newCategory'),name=input.value.trim();if(!name){alert('請先輸入分類名稱。');return}if(data.categories.some(c=>c.toLowerCase()===name.toLowerCase())){alert('呢個分類已經存在。');return}data.categories.push(name);activeTutorialCategory=name;input.value='';persist();render();}
 function renderCounter(){let p=activeProject();if(!p){document.getElementById('roundNumber').textContent='—';document.getElementById('roundTotal').textContent='Add a project first';return}data.active=p.id;document.getElementById('roundNumber').textContent=p.round;document.getElementById('roundTotal').textContent=`預計總圈數 ${p.total} · ${p.category}`;document.getElementById('projectNotes').value=p.notes||'';persist();}
 function openCounter(id){data.active=id;go('counter',document.querySelector('[data-page="counter"]'));document.getElementById('counterProject').value=id;renderCounter();}
 function addProject(){let name=document.getElementById('pName').value.trim(),tutorialId=document.getElementById('pTutorial').value;if(!name&&tutorialId){const t=data.tutorials.find(x=>x.id===tutorialId);name=t?.name||''}if(!name){alert('請輸入作品名稱，或先選擇一個教學。');return}data.projects.push({id:crypto.randomUUID(),name,category:document.getElementById('pCategory').value,round:0,total:Math.max(1,+document.getElementById('pTotal').value||10),hook:document.getElementById('pHook').value,notes:'',tutorialId:tutorialId||null});document.getElementById('pName').value='';document.getElementById('pTutorial').value='';document.getElementById('selectedTutorialPreview').textContent='';persist();render();}
@@ -119,7 +133,7 @@ function changeRound(n){let p=activeProject();if(!p)return;p.round=Math.max(0,p.
 function saveActiveNotes(){let p=activeProject();if(p){p.notes=document.getElementById('projectNotes').value;persist()}}
 function saveAll(){saveActiveNotes();alert('Saved in this browser. Connect cloud to sync across devices.')}
 async function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('圖片讀取失敗'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('圖片格式無法讀取'));img.onload=()=>{const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.78));};img.src=reader.result;};reader.readAsDataURL(file);});}
-async function addTutorial(){let name=document.getElementById('tName').value.trim(),url=document.getElementById('tUrl').value.trim(),files=[...document.getElementById('tImages').files];if(!name||!/^https?:\/\//i.test(url)){alert('請輸入教學名稱及有效的 http(s) 連結。');return}if(files.length>4){alert('每個教學最多選擇 4 張圖片。');return}try{const images=await Promise.all(files.map(compressImage));data.tutorials.unshift({id:crypto.randomUUID(),name,url,category:document.getElementById('tCategory').value,notes:document.getElementById('tNotes').value.trim(),images});document.getElementById('tName').value='';document.getElementById('tUrl').value='';document.getElementById('tImages').value='';document.getElementById('tNotes').value='';persist();render();}catch(e){alert(e.message||'圖片處理失敗，請再試一次。');}}
+async function addTutorial(){let name=document.getElementById('tName').value.trim(),url=document.getElementById('tUrl').value.trim(),files=[...document.getElementById('tImages').files];if(!name||!/^https?:\/\//i.test(url)){alert('請輸入教學名稱及有效的 http(s) 連結。');return}if(files.length>4){alert('每個教學最多選擇 4 張圖片。');return}try{const images=await Promise.all(files.map(compressImage));data.tutorials.unshift({id:crypto.randomUUID(),name,url,category:document.getElementById('tCategory').value,notes:document.getElementById('tNotes').value.trim(),images});document.getElementById('tName').value='';document.getElementById('tUrl').value='';document.getElementById('tImages').value='';document.getElementById('tNotes').value='';persist();activeTutorialCategory='全部';render();go('tutorials',document.querySelector('[data-page=\"tutorials\"]'));}catch(e){alert(e.message||'圖片處理失敗，請再試一次。');}}
 function removeTutorial(i){data.tutorials.splice(i,1);persist();render()}
 function renderDictionary(){const q=(document.getElementById('dictSearch')?.value||'').trim().toLowerCase();const entries=Object.entries(dict).filter(([k,v])=>[k,...v].join(' ').toLowerCase().includes(q));document.getElementById('dictionary').innerHTML=entries.map(([k,v])=>`<div class="listitem"><div class="between"><b>${k} · ${v[0]}</b><span class="pill">${v[1]}</span></div><div class="muted">${v[2]}</div></div>`).join('')||'<div class="empty">搵唔到相關針法。</div>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
