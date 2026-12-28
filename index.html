@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff5f9"><meta name="description" content="Crochet Studio — your personal crochet library">
+<title>Crochet Studio ♡</title>
+<style>
+:root{--pink:#d875a2;--deep:#914d70;--pale:#fff1f7;--paler:#fff9fc;--line:#f1d6e3;--ink:#604957;--muted:#987b8b;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paler);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:20px 18px 18px;background:linear-gradient(135deg,#ffe8f1,#fff5f9);border-bottom:1px solid var(--line)}
+.brand{font-family:Georgia,serif;font-size:25px;font-weight:700;color:var(--deep)}.tag{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.wrap{max-width:760px;margin:auto}.hero{padding:18px 18px 6px}.hero h1{font-size:24px;margin:0;color:var(--deep)}.hero p{margin:4px 0;color:var(--muted)}
+main{padding:12px 16px;max-width:760px;margin:auto}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px}.stat b{display:block;font-size:24px;color:var(--deep)}.stat span,.muted{color:var(--muted);font-size:12px}
+h2{font-size:19px;color:var(--deep);margin:20px 0 10px}h3{font-size:15px;margin:0 0 8px;color:var(--deep)}
+button,.btn{border:0;border-radius:12px;background:var(--pink);color:white;padding:11px 14px;font-weight:650;cursor:pointer;font-size:14px}
+button.secondary{background:#fff0f6;color:var(--deep);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--deep);border:1px solid var(--line)}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 11px}textarea{min-height:95px;resize:vertical}
+label{font-size:12px;color:var(--muted);font-weight:650}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;background:var(--pale);color:var(--deep);border-radius:99px;padding:4px 9px;font-size:11px}
+.progress{height:8px;background:#f8e5ee;border-radius:20px;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:var(--pink);border-radius:20px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#a48c99;padding:7px 4px;font-size:10px;flex:1}nav button.active{color:var(--deep);background:var(--pale)}
+nav span{display:block;font-size:19px}.page{display:none}.page.active{display:block}.empty{text-align:center;padding:25px;color:var(--muted)}
+.listitem{padding:13px 0;border-bottom:1px solid #f6e7ee}.listitem:last-child{border:0}
+.check{display:flex;align-items:center;gap:9px;padding:8px 0}.check input{width:auto;margin:0;accent-color:var(--pink)}
+.notice{background:#fff0f6;border:1px solid var(--line);padding:12px;border-radius:13px;color:#87566f;font-size:12px;margin:10px 0}
+.hidden{display:none!important}.filebox{border:1px dashed #dfa9c2;border-radius:14px;padding:16px;text-align:center;background:#fff8fb}
+footer{text-align:center;color:#b195a3;font-size:11px;padding:20px}
+@media(min-width:650px){body{padding-bottom:20px}nav{position:sticky;max-width:760px;margin:20px auto;border:1px solid var(--line);border-radius:15px;bottom:auto}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="wrap between"><div><div class="brand">Crochet Studio ♡</div><div class="tag">YOUR LITTLE CREATIVE CORNER</div></div><span class="pill" id="syncBadge">Local demo</span></div></header>
+<div class="hero wrap"><h1 id="greeting">Hello, Crocheter! 🌷</h1><p>Keep your patterns, projects & little progress in one place.</p></div>
+<main>
+<section id="home" class="page active">
+ <div class="stats"><div class="stat"><b id="projectCount">0</b><span>Projects</span></div><div class="stat"><b id="tutorialCount">0</b><span>Tutorials</span></div><div class="stat"><b id="roundCount">0</b><span>Rounds done</span></div></div>
+ <h2>Continue creating ♡</h2><div id="homeProjects"></div>
+ <div class="card" style="margin-top:13px"><h3>A little reminder 🌸</h3><div class="muted">每完成一圈就記錄低，唔使再靠記憶搵返做到邊。</div></div>
+</section>
+<section id="projects" class="page">
+ <h2>My Projects ♡</h2><div id="projectList"></div>
+ <div class="card"><h3>＋ Add a project</h3><label>Project name / 作品名稱</label><input id="pName" placeholder="例如：小兔子公仔">
+ <label>Category / 分類</label><select id="pCategory"><option>Amigurumi 公仔</option><option>Flowers 花花</option><option>Bags 袋類</option><option>Clothing 衣物</option><option>Home Decor 家居</option><option>Accessories 配件</option></select>
+ <div class="row"><div><label>Total rounds / 預計圈數</label><input id="pTotal" type="number" min="1" value="10"></div><div><label>Hook size / 鉤針尺寸</label><input id="pHook" placeholder="例如 2.5mm"></div></div><button onclick="addProject()">Save project</button></div>
+</section>
+<section id="counter" class="page">
+ <h2>Crochet Counter ♡</h2><label>Select project / 選擇作品</label><select id="counterProject" onchange="renderCounter()"></select>
+ <div class="card" style="text-align:center;background:#fff0f6"><div class="muted">CURRENT ROUND / ROW</div><div id="roundNumber" style="font-size:56px;font-weight:750;color:var(--deep)">0</div><div class="muted" id="roundTotal"></div>
+ <div class="row" style="margin-top:14px"><button class="secondary" onclick="changeRound(-1)">− Previous</button><button onclick="changeRound(1)">＋ Next round</button></div></div>
+ <div class="card" style="margin-top:12px"><h3>Project notes / 作品備忘</h3><textarea id="projectNotes" placeholder="毛線顏色、換針尺寸、特別注意事項..." oninput="saveActiveNotes()"></textarea><button class="secondary" onclick="saveAll()">Save notes</button></div>
+</section>
+<section id="library" class="page">
+ <h2>Tutorial Library ♡</h2><div class="card"><h3>＋ Save a tutorial</h3><label>Tutorial name / 教學名稱</label><input id="tName" placeholder="例如：小熊公仔教學"><label>Video or post URL / 影片或帖子連結</label><input id="tUrl" type="url" placeholder="https://..."><label>Category / 分類</label><select id="tCategory"><option>Amigurumi 公仔</option><option>Flowers 花花</option><option>Bags 袋類</option><option>Clothing 衣物</option><option>Home Decor 家居</option><option>Accessories 配件</option></select><button onclick="addTutorial()">Save tutorial</button></div>
+ <h2>Saved tutorials</h2><div id="tutorialList"></div>
+</section>
+<section id="dictionaryPage" class="page">
+ <h2>Stitch Dictionary ♡</h2>
+ <div class="notice">常見英文鉤織縮寫、中英文名稱同簡單說明。美式（US）同英式（UK）用語可能有分別，閱讀圖解時請留意原作者標示。</div>
+ <div class="card"><label>Search stitches / 搜尋針法</label><input id="dictSearch" placeholder="例如 sc、短針、Magic Ring" oninput="renderDictionary()"></div>
+ <div id="dictionary"></div>
+</section>
+<section id="account" class="page">
+ <h2>Cloud account ☁️</h2><div class="notice">連接 Supabase 後即可啟用帳戶登入及雲端資料同步。未設定時，資料只保存在目前瀏覽器。</div>
+ <div class="card" id="authPanel"><h3>Email sign in / 建立帳戶</h3><label>Email</label><input id="email" type="email" placeholder="you@example.com"><label>Password</label><input id="password" type="password" placeholder="至少 6 個字元"><div class="row"><button onclick="auth('signup')">Create account</button><button class="secondary" onclick="auth('login')">Sign in</button></div><button class="ghost" style="margin-top:8px" onclick="signOut()">Sign out</button><p class="muted" id="authMessage"></p></div>
+ <div class="card" style="margin-top:12px"><h3>Cloud connection / 雲端設定</h3><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"><label>Supabase anon public key</label><textarea id="sbKey" placeholder="貼上 anon / publishable key" style="min-height:65px"></textarea><button onclick="connectCloud()">Connect cloud</button><p class="muted">只可使用公開 anon/publishable key；絕對不要放 service_role key 或 AI 私密 API key。</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="go('home',this)"><span>⌂</span>Home</button>
+<button data-page="dictionaryPage" onclick="go('dictionaryPage',this)"><span>✧</span>Dictionary</button>
+<button data-page="projects" onclick="go('projects',this)"><span>♡</span>Projects</button>
+<button data-page="counter" onclick="go('counter',this)"><span>⊕</span>Counter</button>
+<button data-page="library" onclick="go('library',this)"><span>▤</span>Library</button>
+</nav>
+<footer>MADE WITH ♡ FOR CROCHET LOVERS</footer>
+<script>
+const KEY='crochet-studio-v1';
+const dict={
+ MR:['Magic Ring','魔術環','將毛線繞成可收緊嘅圓圈，再喺圈內起針。'],
+ sc:['Single Crochet (US)','短針','插入針目、拉線，再拉過鉤針上兩個線圈。'],
+ inc:['Increase','加針','喺同一個針目內鉤兩次短針，針數增加一針。'],
+ dec:['Decrease','減針','將兩個針目合併成一針，針數減少一針。'],
+ ch:['Chain','鎖針','掛線，再將線拉過鉤針上嘅線圈。'],
+ 'sl st':['Slip Stitch','引拔針','將線拉過針目，再拉過鉤針上原有線圈。'],
+ dc:['Double Crochet (US)','長針（美式）','掛線、插針、拉線，再分兩次拉過線圈。'],
+ hdc:['Half Double Crochet','中長針','掛線、插針、拉線，再一次拉過三個線圈。'],
+ tr:['Treble Crochet (US)','長長針（美式）','掛線兩次，逐次拉線穿過線圈。']
+};
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{projects:[{id:crypto.randomUUID(),name:'小熊公仔',category:'Amigurumi 公仔',round:8,total:15,hook:'2.5mm',notes:''},{id:crypto.randomUUID(),name:'雛菊杯墊',category:'Flowers 花花',round:4,total:8,hook:'3mm',notes:''}],tutorials:[],active:null};
+let sb=null,user=null;
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function go(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();}
+function activeProject(){return data.projects.find(p=>p.id===document.getElementById('counterProject').value)||data.projects[0]}
+function render(){
+ document.getElementById('projectCount').textContent=data.projects.length;document.getElementById('tutorialCount').textContent=data.tutorials.length;document.getElementById('roundCount').textContent=data.projects.reduce((a,p)=>a+(+p.round||0),0);
+ document.getElementById('homeProjects').innerHTML=data.projects.slice(0,4).map(p=>`<div class="card" style="margin:9px 0"><div class="between"><b>${esc(p.name)}</b><span class="pill">${p.round}/${p.total} rounds</span></div><div class="progress"><i style="width:${Math.min(100,p.round/p.total*100)}%"></i></div><div class="muted">${esc(p.category)}</div><button class="secondary" style="margin-top:8px" onclick="openCounter('${p.id}')">Continue</button></div>`).join('')||'<div class="empty">No projects yet ♡</div>';
+ document.getElementById('projectList').innerHTML=data.projects.map(p=>`<div class="card" style="margin:9px 0"><div class="between"><b>${esc(p.name)}</b><span class="pill">${esc(p.category)}</span></div><div class="muted">${p.round}/${p.total} rounds · ${esc(p.hook||'Hook size not set')}</div><div class="progress"><i style="width:${Math.min(100,p.round/p.total*100)}%"></i></div><button class="secondary" onclick="openCounter('${p.id}')">Open project</button> <button class="ghost" onclick="removeProject('${p.id}')">Delete</button></div>`).join('')||'<div class="empty">Add your first project ♡</div>';
+ const sel=document.getElementById('counterProject');let old=sel.value;sel.innerHTML=data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(data.projects.some(p=>p.id===old))sel.value=old;else if(data.active)sel.value=data.active;
+ renderCounter();
+ document.getElementById('tutorialList').innerHTML=data.tutorials.map((t,i)=>`<div class="card" style="margin:9px 0"><b>${esc(t.name)}</b><div style="margin:5px 0"><span class="pill">${esc(t.category)}</span></div><a href="${safeUrl(t.url)}" target="_blank" rel="noopener">Open original tutorial ↗</a><div><button class="ghost" style="margin-top:8px" onclick="removeTutorial(${i})">Remove</button></div></div>`).join('')||'<div class="empty">No tutorials saved yet ♡</div>';
+
+}
+function renderCounter(){let p=activeProject();if(!p){document.getElementById('roundNumber').textContent='—';document.getElementById('roundTotal').textContent='Add a project first';return}data.active=p.id;document.getElementById('roundNumber').textContent=p.round;document.getElementById('roundTotal').textContent=`預計總圈數 ${p.total} · ${p.category}`;document.getElementById('projectNotes').value=p.notes||'';persist();}
+function openCounter(id){data.active=id;go('counter',document.querySelector('[data-page="counter"]'));document.getElementById('counterProject').value=id;renderCounter();}
+function addProject(){let name=document.getElementById('pName').value.trim();if(!name)return;data.projects.push({id:crypto.randomUUID(),name,category:document.getElementById('pCategory').value,round:0,total:Math.max(1,+document.getElementById('pTotal').value||10),hook:document.getElementById('pHook').value,notes:''});document.getElementById('pName').value='';persist();render();}
+function removeProject(id){if(confirm('Delete this project?')){data.projects=data.projects.filter(p=>p.id!==id);persist();render()}}
+function changeRound(n){let p=activeProject();if(!p)return;p.round=Math.max(0,p.round+n);persist();render()}
+function saveActiveNotes(){let p=activeProject();if(p){p.notes=document.getElementById('projectNotes').value;persist()}}
+function saveAll(){saveActiveNotes();alert('Saved in this browser. Connect cloud to sync across devices.')}
+function addTutorial(){let name=document.getElementById('tName').value.trim(),url=document.getElementById('tUrl').value.trim();if(!name||!/^https?:\/\//i.test(url)){alert('Please enter a name and a valid http(s) URL.');return}data.tutorials.unshift({name,url,category:document.getElementById('tCategory').value});document.getElementById('tName').value='';document.getElementById('tUrl').value='';persist();render()}
+function removeTutorial(i){data.tutorials.splice(i,1);persist();render()}
+function renderDictionary(){const q=(document.getElementById('dictSearch')?.value||'').trim().toLowerCase();const entries=Object.entries(dict).filter(([k,v])=>[k,...v].join(' ').toLowerCase().includes(q));document.getElementById('dictionary').innerHTML=entries.map(([k,v])=>`<div class="listitem"><div class="between"><b>${k} · ${v[0]}</b><span class="pill">${v[1]}</span></div><div class="muted">${v[2]}</div></div>`).join('')||'<div class="empty">搵唔到相關針法。</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
+function connectCloud(){let url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbKey').value.trim();if(!url||!key){alert('Enter your Supabase URL and anon public key first.');return}try{sb=window.supabase.createClient(url,key);localStorage.setItem('crochet-sb-url',url);localStorage.setItem('crochet-sb-key',key);document.getElementById('syncBadge').textContent='Cloud configured';document.getElementById('authMessage').textContent='Cloud connected. Sign in to enable your account.'; }catch(e){alert('Could not connect: '+e.message)}}
+async function auth(mode){if(!sb){alert('Please connect Supabase first.');return}let email=document.getElementById('email').value,password=document.getElementById('password').value;if(!email||password.length<6){alert('Enter a valid email and password (6+ characters).');return}let r=mode==='signup'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});document.getElementById('authMessage').textContent=r.error?r.error.message:(mode==='signup'?'Check your email to confirm your account.':'Signed in. Cloud tables must be configured before syncing records.');if(!r.error&&mode==='login'){user=r.data.user;document.getElementById('syncBadge').textContent='Signed in';}}
+async function signOut(){if(sb)await sb.auth.signOut();user=null;document.getElementById('syncBadge').textContent='Local demo';document.getElementById('authMessage').textContent='Signed out.'}
+(function init(){let u=localStorage.getItem('crochet-sb-url'),k=localStorage.getItem('crochet-sb-key');if(u&&k){document.getElementById('sbUrl').value=u;document.getElementById('sbKey').value=k;try{sb=window.supabase.createClient(u,k);document.getElementById('syncBadge').textContent='Cloud configured'}catch(e){}}render();renderDictionary();})();
+</script>
+</body></html>
